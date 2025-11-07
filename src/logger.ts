@@ -1,4 +1,4 @@
-import P from 'pino';
+import P, { multistream } from 'pino';
 
 export const ilTime = () =>
     new Date(
@@ -6,13 +6,21 @@ export const ilTime = () =>
             timeZone: 'Asia/Jerusalem',
         }),
     );
-
-export default P({
-    timestamp: () => `,"time":"${ilTime()}"`,
-    transport: {
-        target: 'pino-pretty',
+export const LOG_FILE = './urlazyasfuck.log';
+const streams = multistream([
+    { stream: process.stdout },
+    {
+        level: 'info',
+        stream: P.destination(LOG_FILE),
     },
-});
+]);
+
+export default P(
+    {
+        timestamp: () => `,"time":"${ilTime()}"`,
+    },
+    streams,
+);
 
 export const rtlC = (s: string) =>
     s.replace(/(\p{Script=Hebrew}[^a-zA-Z\d]*\p{Script=Hebrew})/gu, match =>

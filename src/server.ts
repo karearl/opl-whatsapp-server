@@ -17,7 +17,7 @@ import {
     getIndexHtml,
     getRandom404,
 } from 'cache';
-import logger from 'logger';
+import logger, { LOG_FILE } from 'logger';
 import mongoose from 'mongoose';
 import { nanoid } from 'nanoid';
 import speech from 'speech';
@@ -103,9 +103,8 @@ const server = http.createServer(async (req, res) => {
         res.end(message);
         if (status === 200 && type === ContentType.TEXT) return;
         log.info(
-            `Response: ${status} | ${type}${
-                message.length < 200 ? ` | ${message}` : ''
-            }`,
+            `Response: ${status} | ${type}
+            ${message.length < 200 ? ` | ${message}` : ''}`,
         );
     }
 
@@ -150,6 +149,14 @@ const server = http.createServer(async (req, res) => {
     const userAgent = req.headers['user-agent'];
     const ip = req.headers['true-client-ip'];
     const ipCountry = req.headers['cf-ipcountry']; //req.url
+
+    if (path.is('/logs') && req.method === 'GET') {
+        const stream = createReadStream(LOG_FILE, { encoding: 'utf8' });
+        res.writeHead(200, { 'Content-Type': 'text/plain' });
+        stream.pipe(res);
+        return;
+    }
+
     log.info(`Got request for: ${path.string} ${query.size ? `| ${query.toString()}` : ''}
     user-agent: ${userAgent}\n\tip: ${ip}\n\tcountry: ${ipCountry}`);
 
